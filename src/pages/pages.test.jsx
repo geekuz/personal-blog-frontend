@@ -99,6 +99,24 @@ describe('PostPage API states', () => {
     expect(screen.getByRole('heading', { name: 'Loaded content' })).toBeInTheDocument()
   })
 
+  it('loads the interactive broker comparison for its published slug', async () => {
+    const slug = 'rabbitmq-vs-kafka-queue-vs-log'
+    server.use(
+      http.get(`http://localhost:8080/api/v1/posts/${slug}`, () => HttpResponse.json({
+        ...post,
+        slug,
+        title: 'RabbitMQ vs Kafka',
+        content: '## Queue and log',
+      })),
+      http.get(`http://localhost:8080/api/v1/posts/${slug}/comments`, () => HttpResponse.json({ items: [] })),
+    )
+
+    renderRoute(<PostPage />, `/blog/${slug}`, '/blog/:slug')
+
+    expect(await screen.findByRole('heading', { name: 'Run the same events through a queue and a log' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /RabbitMQ · queue ownership/ })).toHaveAttribute('aria-pressed', 'true')
+  })
+
   it('links to neighbouring and related posts from the API response', async () => {
     server.use(
       http.get('http://localhost:8080/api/v1/posts/api-post', () => HttpResponse.json({

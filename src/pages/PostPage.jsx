@@ -12,7 +12,9 @@ import PostNavigation from '../components/blog/PostNavigation'
 import NewsletterSignup from '../components/blog/NewsletterSignup'
 
 const DynamicProgrammingLab = lazy(() => import('../components/blog/DynamicProgrammingLab'))
+const MessageBrokerLab = lazy(() => import('../components/blog/MessageBrokerLab'))
 const DYNAMIC_PROGRAMMING_SLUG = 'dynamic-programming-without-the-mystery'
+const RABBITMQ_KAFKA_SLUG = 'rabbitmq-vs-kafka-queue-vs-log'
 
 function PostPage() {
   const { slug } = useParams()
@@ -95,6 +97,11 @@ function PostPage() {
       {slug === DYNAMIC_PROGRAMMING_SLUG && (
         <Suspense fallback={<div className="mt-8 rounded-xl border border-border p-6 text-muted">Loading the interactive workbench…</div>}>
           <DynamicProgrammingLab />
+        </Suspense>
+      )}
+      {slug === RABBITMQ_KAFKA_SLUG && (
+        <Suspense fallback={<div className="mt-8 rounded-xl border border-border p-6 text-muted">Loading the broker simulator…</div>}>
+          <MessageBrokerLab />
         </Suspense>
       )}
       <PostNavigation
