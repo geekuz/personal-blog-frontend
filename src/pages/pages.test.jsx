@@ -117,6 +117,24 @@ describe('PostPage API states', () => {
     expect(screen.getByRole('button', { name: /RabbitMQ · queue ownership/ })).toHaveAttribute('aria-pressed', 'true')
   })
 
+  it('loads the Spring to React contract lab for its published slug', async () => {
+    const slug = 'react-for-spring-backend-developers'
+    server.use(
+      http.get(`http://localhost:8080/api/v1/posts/${slug}`, () => HttpResponse.json({
+        ...post,
+        slug,
+        title: 'React for Spring backend developers',
+        content: '## The boundary',
+      })),
+      http.get(`http://localhost:8080/api/v1/posts/${slug}/comments`, () => HttpResponse.json({ items: [] })),
+    )
+
+    renderRoute(<PostPage />, `/blog/${slug}`, '/blog/:slug')
+
+    expect(await screen.findByRole('heading', { name: 'Translate Spring events into React states' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Render \+ request timeline/ })).toHaveAttribute('aria-pressed', 'true')
+  })
+
   it('links to neighbouring and related posts from the API response', async () => {
     server.use(
       http.get('http://localhost:8080/api/v1/posts/api-post', () => HttpResponse.json({

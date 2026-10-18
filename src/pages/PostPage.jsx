@@ -13,8 +13,10 @@ import NewsletterSignup from '../components/blog/NewsletterSignup'
 
 const DynamicProgrammingLab = lazy(() => import('../components/blog/DynamicProgrammingLab'))
 const MessageBrokerLab = lazy(() => import('../components/blog/MessageBrokerLab'))
+const SpringReactContractLab = lazy(() => import('../components/blog/SpringReactContractLab'))
 const DYNAMIC_PROGRAMMING_SLUG = 'dynamic-programming-without-the-mystery'
 const RABBITMQ_KAFKA_SLUG = 'rabbitmq-vs-kafka-queue-vs-log'
+const SPRING_REACT_SLUG = 'react-for-spring-backend-developers'
 
 function PostPage() {
   const { slug } = useParams()
@@ -102,6 +104,11 @@ function PostPage() {
       {slug === RABBITMQ_KAFKA_SLUG && (
         <Suspense fallback={<div className="mt-8 rounded-xl border border-border p-6 text-muted">Loading the broker simulator…</div>}>
           <MessageBrokerLab />
+        </Suspense>
+      )}
+      {slug === SPRING_REACT_SLUG && (
+        <Suspense fallback={<div className="mt-8 rounded-xl border border-border p-6 text-muted">Loading the Spring → React contract lab…</div>}>
+          <SpringReactContractLab />
         </Suspense>
       )}
       <PostNavigation
