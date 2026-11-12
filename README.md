@@ -29,13 +29,14 @@ npm run lint     # eslint
 
 ## Backend connection
 
-Copy `.env.example` to `.env.local` and configure the required Spring Boot API:
+For local development, copy `.env.example` to `.env.local` and configure the Spring Boot API:
 
 ```text
 VITE_API_BASE_URL=http://localhost:8080/api/v1
 ```
 
-The account client sends secure session credentials to this API. When the
+When `VITE_API_BASE_URL` is absent, the production build uses the same-origin
+path `/api/v1`. The account client sends secure session credentials to this API. When the
 frontend and API are hosted on different sites, the backend must use a secure
 `SameSite=None` session cookie and credential-enabled CORS.
 
@@ -65,11 +66,25 @@ src/
 
 ## Deploy
 
-This is a static single-page app — any static host works.
+This is a static single-page app. Production is built into an unprivileged
+Nginx container by `Dockerfile`; Nginx serves the assets on port `8080` and
+falls back to `index.html` for client-side routes. Caddy terminates HTTPS and
+routes `/api/*`, `/feed.xml`, `/sitemap.xml`, and link-preview bots to the
+Spring Boot container.
 
-**Vercel / Netlify:** import the repo, framework preset "Vite", build command
-`npm run build`, output directory `dist`. Add a SPA rewrite so deep links like
-`/blog/my-post` resolve to `index.html`:
+Build and run the frontend container locally:
+
+```bash
+docker build -t personal-blog-frontend .
+docker run --rm -p 8081:8080 personal-blog-frontend
+```
+
+The former Vercel configuration remains in the repository during the migration
+rollback window. It can still deploy the SPA if production must be switched
+back before the old providers are retired.
+
+**Other static hosts:** import the repo, use build command `npm run build`, and
+publish `dist`. Add a SPA rewrite so deep links resolve to `index.html`.
 
 - Netlify: add `public/_redirects` containing `/*  /index.html  200`
 - Vercel: `vercel.json` provides the SPA fallback

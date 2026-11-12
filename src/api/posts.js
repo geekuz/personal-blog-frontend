@@ -1,4 +1,4 @@
-const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim()
+import { apiUrl } from './baseUrl'
 
 export class ApiError extends Error {
   constructor(message, { status = 0, code = 'NETWORK_ERROR' } = {}) {
@@ -10,13 +10,7 @@ export class ApiError extends Error {
 }
 
 async function request(path, { signal } = {}) {
-  if (!configuredBaseUrl) {
-    throw new ApiError('The blog API URL is not configured.', {
-      code: 'CONFIGURATION_ERROR',
-    })
-  }
-
-  const response = await fetch(`${configuredBaseUrl}${path}`, {
+  const response = await fetch(apiUrl(path), {
     signal,
     credentials: 'include',
     headers: { Accept: 'application/json' },
@@ -73,8 +67,7 @@ export async function deleteComment(commentId, csrf) {
 }
 
 async function commentMutation(path, method, details, csrf) {
-  if (!configuredBaseUrl) throw new ApiError('The blog API URL is not configured.', { code: 'CONFIGURATION_ERROR' })
-  const response = await fetch(`${configuredBaseUrl}${path}`, {
+  const response = await fetch(apiUrl(path), {
     method,
     credentials: 'include',
     headers: {
