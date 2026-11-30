@@ -1,4 +1,4 @@
-const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim()
+import { apiUrl } from './baseUrl'
 
 export class AdminApiError extends Error {
   constructor(message, { status = 0, code = 'NETWORK_ERROR', fieldErrors = null } = {}) {
@@ -8,11 +8,6 @@ export class AdminApiError extends Error {
     this.code = code
     this.fieldErrors = fieldErrors
   }
-}
-
-function url(path) {
-  if (!configuredBaseUrl) throw new AdminApiError('The blog API URL is not configured.', { code: 'CONFIGURATION_ERROR' })
-  return `${configuredBaseUrl}${path}`
 }
 
 async function parse(response) {
@@ -25,14 +20,14 @@ async function parse(response) {
 }
 
 export async function getDashboard({ signal } = {}) {
-  return parse(await fetch(url('/dashboard'), {
+  return parse(await fetch(apiUrl('/dashboard'), {
     signal, credentials: 'include', headers: { Accept: 'application/json' },
   }))
 }
 
 export async function savePost(currentSlug, details, csrf) {
   const path = currentSlug ? `/dashboard/posts/${encodeURIComponent(currentSlug)}` : '/dashboard/posts'
-  return parse(await fetch(url(path), {
+  return parse(await fetch(apiUrl(path), {
     method: currentSlug ? 'PUT' : 'POST', credentials: 'include',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
     body: JSON.stringify(details),
@@ -40,7 +35,7 @@ export async function savePost(currentSlug, details, csrf) {
 }
 
 export async function deletePost(slug, csrf) {
-  return parse(await fetch(url(`/dashboard/posts/${encodeURIComponent(slug)}`), {
+  return parse(await fetch(apiUrl(`/dashboard/posts/${encodeURIComponent(slug)}`), {
     method: 'DELETE', credentials: 'include', headers: { [csrf.headerName]: csrf.token },
   }))
 }
@@ -48,13 +43,13 @@ export async function deletePost(slug, csrf) {
 export async function uploadImage(file, csrf) {
   const body = new FormData()
   body.append('file', file)
-  return parse(await fetch(url('/dashboard/media'), {
+  return parse(await fetch(apiUrl('/dashboard/media'), {
     method: 'POST', credentials: 'include', headers: { [csrf.headerName]: csrf.token }, body,
   }))
 }
 
 export async function deleteImage(id, csrf) {
-  return parse(await fetch(url(`/dashboard/media/${encodeURIComponent(id)}`), {
+  return parse(await fetch(apiUrl(`/dashboard/media/${encodeURIComponent(id)}`), {
     method: 'DELETE', credentials: 'include', headers: { [csrf.headerName]: csrf.token },
   }))
 }

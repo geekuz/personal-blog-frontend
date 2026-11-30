@@ -1,13 +1,5 @@
 import { AuthApiError, getCsrfToken } from './auth'
-
-const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim()
-
-function apiUrl(path) {
-  if (!configuredBaseUrl) {
-    throw new AuthApiError('The blog API URL is not configured.', { code: 'CONFIGURATION_ERROR' })
-  }
-  return `${configuredBaseUrl}${path}`
-}
+import { apiUrl } from './baseUrl'
 
 async function mutation(path, details) {
   const csrf = await getCsrfToken()

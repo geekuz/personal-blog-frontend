@@ -1,4 +1,4 @@
-const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim()
+import { apiUrl } from './baseUrl'
 
 export class AuthApiError extends Error {
   constructor(message, { status = 0, code = 'NETWORK_ERROR', fieldErrors = null } = {}) {
@@ -20,13 +20,6 @@ async function responseJson(response) {
     })
   }
   return body
-}
-
-function apiUrl(path) {
-  if (!configuredBaseUrl) {
-    throw new AuthApiError('The blog API URL is not configured.', { code: 'CONFIGURATION_ERROR' })
-  }
-  return `${configuredBaseUrl}${path}`
 }
 
 export async function getCsrfToken() {
